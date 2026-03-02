@@ -2,14 +2,29 @@
 
 Web 界面，用于在本地和远端环境中可视化管理 agent skills。
 
+> **背景**：本项目是 [skills](https://github.com/vercel-labs/skills) CLI 工具的独立 Web UI 前端。开发过程中以 [vercel-labs/skills](https://github.com/vercel-labs/skills) 作为参考基础，UI 本身不依赖其源码，只需要机器上已安装 `skills` CLI（`npm install -g skills` 或 `npx skills`）即可运行。
+
 ## 快速启动
 
 ```bash
-# 从项目根目录启动
-bun run ui:dev
+# 安装依赖
+bun install
+
+# 启动后端（端口 7420）
+bun run dev:server
+
+# 启动前端（端口 5173，代理到后端）
+bun run dev:client
 ```
 
 打开 http://localhost:5173（前端开发服务器，代理到 http://localhost:7420）
+
+## 前置要求
+
+- **Bun** — 运行时和包管理器
+- **Skills CLI** — 已安装在机器上（`npm install -g skills` 或使用 `npx skills`）
+
+本 UI 通过子进程调用 `npx skills` 命令来管理 skills，不依赖 skills 源码。
 
 ## 功能
 
@@ -56,7 +71,6 @@ SSH 连接示例（使用 CLAUDE.md 中的服务器）：
 ## 开发
 
 ```bash
-cd ui
 bun install
 
 # 启动后端（端口 7420）
@@ -75,13 +89,13 @@ bun run build
 ## 架构
 
 ```
-ui/
 ├── server/           # Hono API 服务器
 │   ├── adapters/     # PlatformAdapter 接口 + Local/SSH 实现
 │   ├── config/       # 平台配置读写
 │   ├── routes/       # API 路由 (platforms, skills, market)
 │   ├── services/     # SSH 连接池
-│   └── types.ts      # 共享类型定义
+│   └── types.ts      # re-export from shared/
+├── shared/           # 前后端共享类型定义
 └── client/           # React 前端
     └── src/
         ├── components/  # 布局、平台管理组件
